@@ -1,6 +1,64 @@
 # Brikstep
 
-Brikstep is a Visual Studio Extension that helps someone making a game build the game itself. It starts with a complete design document, which takes the scattered decisions behind a game and organizes them into one structured, reviewable plan, from the core mechanics to the final store page. From there, Brikstep helps build every part of the game using LLMs, while keeping the user in the loop and in control.
+Brikstep is a Visual Studio Code extension that helps someone making a game build the game itself. It starts with a complete design document, which takes the scattered decisions behind a game and organizes them into one structured, reviewable plan, from the core mechanics to the final store page. From there, Brikstep helps build every part of the game using LLMs, while keeping the user in the loop and in control.
+
+Brikstep is in an early phase: a large part works, and a large part is still planned. The two lists below say which is which.
+
+## What works now
+
+| Workflow | What it does | Needs |
+|---|---|---|
+| **AI models** | Choose which AI model runs each step, and create skills that teach AI assistants to work with the design document | - |
+| **Game Design** | Write the design document in a form: the core fields, and trees of UI elements, levels, entities, events and quests. Start from a preset, or import existing notes with an AI model | Ollama or Claude Code, only for the import |
+| **Concept art** | From an entity's description to a prompt, concept images and a T-pose picture | ComfyUI, and Ollama or Claude Code for the prompts |
+| **3D Entities** | Make textured 3D models from the T-pose or concept image, and choose the best one | ComfyUI |
+| **Texturing** | Paint new textures on a 3D model from a reference picture | ComfyUI, with a workflow of your own |
+| **3D to cloth** | Turn a 3D model of a piece of clothing into a single-layer mesh for cloth physics | Blender |
+| **Sound Effects** | Describe and make the sound effects of the entities, and play and choose them | ComfyUI, and Ollama or Claude Code for the descriptions |
+| **Development** | Make an implementation plan of small tasks from the design document, with a ready prompt for each task to give to an AI assistant | - |
+
+Files you already have, such as concept images, models or music, can be linked to the entities, levels and UI elements they belong to.
+
+## Not built yet
+
+These are planned. The first four are already in the side bar, marked *planned*, and open a page that says so.
+
+- **Rigging:** opening a 3D model in [Rigstep](https://github.com/VincentVancalbergh/Rigstep) from Brikstep, and storing the rigged model in the design document. Rigstep itself can already be used on its own (see [Rigging](#rigging)).
+- **2D Entities:** animated 2D sprites from concept art.
+- **Level(area)s:** playable level layouts from the descriptions of levels and areas.
+- **Music:** music for levels and areas.
+- **Building the game from within Brikstep:** letting one or more AI models carry out the implementation plan. For now, the prompts are copied to an AI assistant by hand.
+- **Animations:** making the animations in the entities' lists. For now they are only written down in the design document and the plan.
+- **Concept art for levels and UI elements:** the Concept art workflow only handles entities.
+- **More AI help with writing:** drafting mechanics, level descriptions and store texts. These operations are already listed in the AI models tab, but nothing uses them yet.
+- **More AI providers:** Codex, Copilot, Gemini and Ollama Cloud. They can be picked in the AI models tab, but running a step with them only gives a message that they are not supported yet.
+- **Help with graphics memory:** showing the load on the graphics card, and suggesting models that fit it.
+- **Publishing the game:** deployment, the Steam page and the game's website.
+
+## Installation
+
+In VS Code, open the Extensions view, search for **Brikstep** and click *Install*. It is also on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=v-kwadraat.brikstep). VS Code installs newer versions by itself, unless automatic updates are turned off.
+
+To install it from a file instead, for example on a computer without internet access, download `brikstep-<version>.vsix` from the [Releases page](https://github.com/V-Kwadraat/Brikstep/releases). Then click the `...` menu at the top of the Extensions view and choose *Install from VSIX...*.
+
+Brikstep works together with other programs, which are installed separately. None of them is needed to write a design document or to make an implementation plan:
+
+- **[Ollama](https://ollama.com)** runs text models on your own computer, or on another one in your network.
+- **[Claude Code](https://code.claude.com)** can run the text steps instead of Ollama. It uses your own Claude account.
+- **[ComfyUI](https://www.comfy.org)** makes the images, 3D models and sounds. It needs a good graphics card and large model files, which you download yourself. The sections below name the files.
+- **[Blender](https://www.blender.org)** is only used by the 3D to cloth workflow.
+
+Check the licence of each AI model before you sell a game made with it.
+
+## Getting started
+
+1. Open the folder of your game in VS Code (*File > Open Folder...*).
+2. Press Ctrl+Shift+P and run *Brikstep: New Design Document*. The new `.gdd.md` file opens in the Game Design tab.
+3. Pick a preset or import your notes, and fill in what you know. Add some entities with a description.
+4. Click the Brikstep icon in the bar at the side of VS Code to see all workflows. Open **AI models** and choose the models you have.
+5. Open **Concept art**, tick some entities and make their first prompts and images, or open **Development** to propose an implementation plan.
+
+The rest of this page describes every part in detail. Parts that are not built yet say so.
 
 ## Purpose
 
@@ -13,22 +71,13 @@ Game projects often start with an idea and a lot of unstructured notes. The firs
 - **Sound effects and music**: the audio the game requires, and where and when it plays.
 - **Concept art**: the visual direction, reference material and concept pieces.
 - **2D and 3D models**: the models and assets the game needs, and their specifications.
-- **Development**: developing the actual game
+- **Development**: developing the actual game.
 - **Deployment**: the platforms the game ships on and how it gets there.
 - **Steam page setup**: the material and settings needed to publish and present the game on Steam.
 - **Website**: the game's website and what it needs to communicate.
 - **Other production needs**: anything else a complete design document should cover.
 
-The goal is a supporting the person with a great idea in every way to reaching a completed and published game.
-
-## Installation
-
-1. Download the newest `brikstep-<version>.vsix` from the [Releases page](https://github.com/V-Kwadraat/Brikstep/releases).
-2. In VS Code, open the Extensions view, click the `...` menu at its top and choose *Install from VSIX...*.
-
-VS Code does not update an extension that was installed from a file by itself, so repeat these steps for a newer version.
-
-**How releases are made:** every Sunday, GitHub builds and tests Brikstep and publishes a release with the installer, but only when something was committed to `main` since the last release. The same installer then goes to the Visual Studio Marketplace (publisher `v-kwadraat`), which accepts it because of a Trusted Publishing policy for this repository and job, so no password or token is stored. The job is `.github/workflows/weekly-release.yml`. *Run workflow* on the repository's Actions page starts it right away, with the same rule. Each release raises the last version number by one; for a bigger step, change the version in `package.json`. `npm run package` builds an installer on your own computer.
+The goal is to support the person with a great idea in every way, up to a completed and published game. Not all of this is built yet (see [Not built yet](#not-built-yet)).
 
 ## AI Models
 
@@ -48,23 +97,23 @@ The choices are made in the **AI models** tab, first in the Brikstep side bar be
 
 Local models run on hardware the user controls.
 
-- **Same machine or another machine:** local models can run on the same computer as Brikstep, or on another machine the user controls, such as an LM Studio server on the local network. Brikstep connects to that machine to run the model. Ollama is used to interact with the LLM.
-- **Visual models run in ComfyUI:** image and 3D models, such as those in the Description-to-3D-model pipeline, are run using ComfyUI. Brikstep sends workflows to a ComfyUI server, on the same machine or another one, and collects the generated images and models. The AI models tab lists each ComfyUI step (concept art, T-pose, 3D model, texturing, sound effect) with ComfyUI as its only provider, since Ollama runs text models; the user picks the model file for each step from the files installed in ComfyUI's model folders, and Brikstep checks that the file exists before a step runs. The model dropdowns list every file in the step's ComfyUI folder. Links next to the image models open ComfyUI's web page and each step's model folder. A Start ComfyUI button starts ComfyUI on this computer in a VS Code terminal (it is disabled when the ComfyUI address points at another computer); Brikstep works out the start command from the installation folder (setting `brikstep.comfyuiFolder`, asked the first time and kept in the user's settings), or uses a custom command (`brikstep.comfyuiStartCommand`).
-- **Per-action model choice:** the user selects which local model handles each action (for example, drafting mechanics, generating level descriptions, or writing store copy), so different tasks can use different models.
-- **VRAM-aware suggestions:** Brikstep detects the available GPU memory and offers several model recommendations that fit it, so the user can pick a suitable model without researching hardware requirements first.
-- **Live load view:** Brikstep shows the current GPU load and which models will fit alongside it, so the user can judge whether a model fits the workload they expect during processing.
+- **Same machine or another machine:** local models can run on the same computer as Brikstep, or on another machine the user controls, such as a server on the local network. Text models run in Ollama; Brikstep connects to the Ollama on that machine.
+- **Visual models run in ComfyUI:** image and 3D models, and the models that make sounds, are run using ComfyUI. Brikstep sends workflows to a ComfyUI server, on the same machine or another one, and collects the generated images and models. The AI models tab lists each ComfyUI step (concept art, T-pose, 3D model, texturing, sound effect) with ComfyUI as its only provider, since Ollama runs text models; the user picks the model file for each step from the files installed in ComfyUI's model folders, and Brikstep checks that the file exists before a step runs. The model dropdowns list every file in the step's ComfyUI folder. Links next to the image models open ComfyUI's web page and each step's model folder. A Start ComfyUI button starts ComfyUI on this computer in a VS Code terminal (it is disabled when the ComfyUI address points at another computer); Brikstep works out the start command from the installation folder (setting `brikstep.comfyuiFolder`, asked the first time and kept in the user's settings), or uses a custom command (`brikstep.comfyuiStartCommand`).
+- **Per-action model choice:** the user selects which local model handles each action (for example, writing concept art prompts, describing sound effects or importing a design document), so different tasks can use different models.
+- **VRAM-aware suggestions** (not built yet)**:** Brikstep will detect the available GPU memory and offer several model recommendations that fit it, so the user can pick a suitable model without researching hardware requirements first.
+- **Live load view** (not built yet)**:** Brikstep will show the current GPU load and which models will fit alongside it, so the user can judge whether a model fits the workload they expect during processing.
 
 ### Hosted
 
 Hosted models are run by external providers. As with local models, the user chooses per operation whether to use one.
 
-Brikstep interacts with hosted AI coding tools and models using their respective CLI:
+Brikstep runs hosted AI models through their own command-line programs. Claude Code is the only one that works so far:
 
 - **Claude Code** (Anthropic): supported. Brikstep runs the `claude` program in print mode with all of its tools turned off, so Claude only writes text and cannot read or change files or run commands. The prompt goes in through standard input, and the answer streams back so progress shows while Claude writes; Cancel stops it. Claude uses the account `claude` is signed in to (run `claude` once in a terminal to sign in). The model dropdown lists Claude Code's models (`sonnet`, `opus`, `haiku`, `fable`) with the full model name each stands for; models the signed-in plan does not include are greyed out, with Claude Code's reason as the tooltip. Claude Code has no command that lists them, so Brikstep asks each model for a one-word reply the first time an operation uses Claude Code (and again on Refresh models): a refused model costs nothing, the others use a tiny amount of usage. Because Claude reads far more at once than a local model, a long design document is imported in one part instead of several.
-- **Codex** (OpenAI)
-- **Copilot** (Microsoft)
-- **Gemini** (Google)
-- **Ollama** Cloud
+- **Codex** (OpenAI): not built yet.
+- **Copilot** (Microsoft): not built yet.
+- **Gemini** (Google): not built yet.
+- **Ollama** Cloud: not built yet.
 
 ## Target platform
 
@@ -72,7 +121,7 @@ Brikstep primarily targets Windows. The app, its user interface and its tooling 
 
 ## User interface
 
-Brikstep has a graphical user interface for the maker. The user creates, opens, edits and saves a design document through the UI, without needing to edit files or use the command line. The UI covers every section of the design document, starts from a preset, lets the user pick the model for each AI operation, and exports the finished document as Markdown.
+Brikstep has a graphical user interface for the maker. The user creates, opens, edits and saves a design document through the UI, without needing to edit files or use the command line. The UI covers every section of the design document, can start from a preset, and lets the user pick the model for each AI operation. The document itself is a Markdown file, so there is nothing to export.
 
 The UI is built as a menu in the Primary Side Bar and multiple focus areas in the center.
 
@@ -86,10 +135,10 @@ In the Brikstep Side bar the user can open the following workflows:
 - 3D Entities (see Concept-art-to-3D-model pipeline)
 - Texturing (see Texturing)
 - 3D to cloth (see 3D to cloth)
-- Rigging (see Rigging; done in the separate Rigstep app)
-- 2D Entities (see Concept-art-to-2D pipeline)
-- Level(area)s (see Concept-art-to-level(-area) pipeline)
-- Music (see Music generation)
+- Rigging (not built yet; see Rigging)
+- 2D Entities (not built yet; see Concept-art-to-2D pipeline)
+- Level(area)s (not built yet; see Concept-art-to-level(-area) pipeline)
+- Music (not built yet; see Music Generation)
 - Sound Effects (see Sound Effect Generation)
 - Development (see Development Iteration)
 
@@ -99,7 +148,7 @@ The game design document (GDD) is stored as a Markdown file, so it stays readabl
 
 - **Headings match the UI:** the document uses fixed headings, one for each field of the Game Design UI, in the same order. UI elements, levels, entities, events and quests are headings under their own sections.
 - **The UI is an editor for the file:** the Game Design UI is a structured editor for this Markdown file. Changes made in the UI are written to the file, and the UI reads the file when it opens.
-- **Pipeline results live in the document:** the prompts generated by the pipelines, the choices the user made, and the locations of the generated assets (concept art, T-poses, 3D models) are stored in the GDD under the entity they belong to.
+- **Pipeline results live in the document:** the prompts generated by the pipelines, the choices the user made, and the locations of the generated assets (concept art, T-poses, 3D models, sounds) are stored in the GDD under the entity they belong to.
 - **Recognisable file name:** a design document is a Markdown file whose name ends in `.gdd.md`, for example `my-game.gdd.md`. VS Code opens these files in the Game Design UI; any other Markdown file opens as plain text.
 - **Assets next to the document:** generated files are stored in an `assets` folder beside the document, one subfolder per entity. The document refers to them with relative paths, so the project folder can be moved or shared as a whole.
 - **Manual edits stay possible:** the user can edit the file as plain text. Text under a heading belongs to that field. Lines in a field that start with `#` are written as `\#`, so they are not mistaken for headings. Sections with headings Brikstep does not know are kept unchanged at the end of the document.
@@ -295,20 +344,24 @@ To overcome blank-canvas anxiety, the user can start from a preset. A preset pre
 
 ## Description-to-concept-art pipeline
 
-Brikstep takes a written description of a character, entity, level or level area through to a clean T-pose reference image, which the 3D and 2D pipelines then build on. Each step produces options, and the user chooses which to continue with, iterating until satisfied. The intended path is to process entities in batches and let the app switch LLM models.
+Brikstep takes the written description of an entity, such as a character or an object, through to a clean T-pose reference image, which the 3D pipeline then builds on (and later the 2D pipeline). Levels and level areas are not handled yet. Each step produces options, and the user chooses which to continue with, iterating until satisfied. The intended path is to process entities in batches and let the app switch LLM models.
 
 - **Opens in the center:** the pipeline opens in its own editor tab in the center of VS Code, separate from the Game Design UI.
 - **Entity selection:** the user selects which entities from the design document to process.
 - **Bulk generation:** each generation step runs for all selected entities at once, so one model is loaded per step instead of switching models for every entity.
 - **Results stored in the GDD:** generated prompts, the user's choices and the locations of the generated assets are written to the design document under each entity (see Design document format).
 
-- **Fit depends on expected load:** whether a model fits depends on the GPU load the user expects during processing. Brikstep shows the current GPU load and which models will fit within it.
-- **Mixed VRAM and system RAM:** the user can choose to run a model that spills from VRAM into system RAM. This is slower, but may give better results.
-- **Overnight batches:** when a model runs out of VRAM, Brikstep recommends running large batches of generations overnight.
+Not built yet, for choosing models that fit the graphics card:
 
-1. **Description to prompt:** the user's description is converted into a generation prompt (suggested LLM Qwen3.5 12B).
+- **Fit depends on expected load:** whether a model fits depends on the GPU load the user expects during processing. Brikstep will show the current GPU load and which models will fit within it.
+- **Mixed VRAM and system RAM:** Brikstep will point out models that spill from VRAM into system RAM. These are slower, but may give better results.
+- **Overnight batches:** when a model runs out of VRAM, Brikstep will recommend running large batches of generations overnight.
+
+The steps:
+
+1. **Description to prompt:** the user's description is converted into a generation prompt by a text model (the *Describe entity* operation in the AI models tab).
 2. **Prompt to concept art:** multiple concept art images are generated from the prompt (suggested FLUX.1 schnell in fp8).
-3. **Concept art selection:** the user picks a concept to continue with. They can iterate (regenerate or refine) until satisfied. When chosing they must crop the concept art to the figure to be used as base for the next step.
+3. **Concept art selection:** the user picks a concept to continue with. They can iterate (regenerate or refine) until satisfied. When choosing they must crop the concept art to the figure to be used as base for the next step.
 4. **Concept art to T-pose:** for the chosen concept, the background is removed and the figure is turned into a T-pose reference (suggested Qwen-Image-Edit (2509 release, fp8)).
 
 - **Prompt box:** under the prompt options of each entity is a box with the prompt the next steps use. Choosing an option copies its text into the box, where it can be edited; the option itself stays as it was. A prompt can also be typed straight into the box, without generating one first. The text is saved when the user leaves the box. Choosing another option replaces the text; a text that was typed or edited is then kept as an option. Emptying the box leaves the entity without a prompt. Prompts generated later are added as options and do not replace the text in the box.
@@ -379,18 +432,22 @@ Brikstep collects what the workflow's save nodes write: the saved image (Save Im
 
 ## Rigging
 
+> **Not built yet in Brikstep.** Rigstep itself works: use it [in the browser](https://vincentvancalbergh.github.io/Rigstep/) or [download it](https://github.com/VincentVancalbergh/Rigstep/releases/latest). Until the two are connected, open the model from the entity's `assets` folder in Rigstep, export it there, and add the exported file to the entity's Files list.
+
 Rigging is done by [Rigstep](https://github.com/VincentVancalbergh/Rigstep), a separate app made by the same author: a rigging tool for gamers, built with Godot, with game-editor controls. It works on its own as well, so people who do not use Brikstep can rig their models with it too. Rigstep's README describes the tool in full.
 
-In Brikstep, the Rigging workflow:
+The Rigging workflow in Brikstep will work like this:
 
-1. Lists the entities whose 3D model is finished, so the user can choose which to rig.
-2. Starts Rigstep with the chosen entity's model and the target engine from the design document, so Rigstep opens with the matching skeleton template (Godot, Unity, Unreal Engine or Mixamo naming).
+1. It lists the entities whose 3D model is finished, so the user can choose which to rig.
+2. It starts Rigstep with the chosen entity's model and the target engine from the design document, so Rigstep opens with the matching skeleton template (Godot, Unity, Unreal Engine or Mixamo naming).
 3. In Rigstep, the user fits the skeleton, accepts or refines the proposed skin weights, and tests the rig by posing it.
 4. When the user exports, Brikstep stores the path of the rigged model under the entity in the design document.
 
-Rigstep can be found through a setting (its install path); the Rigging workflow explains how to install it if it is missing.
+Rigstep will be found through a setting (its install path); the Rigging workflow will explain how to install it if it is missing.
 
 ## Concept-art-to-2D pipeline
+
+> **Not built yet.** This describes the plan, which can still change.
 
 Brikstep turns the chosen concept art of an entity into animated 2D sprites, using the entity's type to pick the method. The UI is similar to the concept art pipeline: the user selects entities, each step runs for all of them in bulk, and the results are stored in the GDD.
 
@@ -409,6 +466,8 @@ Brikstep turns the chosen concept art of an entity into animated 2D sprites, usi
 
 ## Concept-art-to-level(-area) pipeline
 
+> **Not built yet.** This describes the plan, which can still change.
+
 Brikstep turns a level or area description, its concept art and the entities placed in it into a playable level layout for the target engine. The UI is similar to the concept art pipeline, and levels or areas can be processed in bulk.
 
 - **Director and builder:** to stop a model from producing overlapping geometry or broken coordinates, the work is split in two. Both roles are configurable operations, like every other AI operation.
@@ -423,7 +482,9 @@ Brikstep turns a level or area description, its concept art and the entities pla
 
 ## Music Generation
 
-The music defined for levels and areas can be generated with an audio generation model (suggested ACE-Step or HeartMuLa; to verify before use). Like the other pipelines, generation can be batched, and the generated files are stored in the GDD under the level or area.
+> **Not built yet.** This describes the plan, which can still change. The music of a level can already be written down in the design document, and existing music files can be linked to it.
+
+The music defined for levels and areas will be generated with an audio generation model (suggested ACE-Step or HeartMuLa; to verify before use). Like the other pipelines, generation can be batched, and the generated files are stored in the GDD under the level or area.
 
 ## Sound Effect Generation
 
@@ -443,13 +504,15 @@ The Sound Effects workflow makes the sounds named in the entities' Sound effects
 
 ## Development Iteration
 
-Development of any software is an iterative process. An LLM can take the GDD and build the game. Brikstep can use the following approaches: 
+Development of any software is an iterative process. An LLM can take the GDD and build the game, in increments, so it is playable and testable from the start.
+
+What works now is the implementation plan below, with prompts to copy to an AI assistant such as Claude Code or GitHub Copilot.
+
+**Not built yet:** Brikstep running the AI models that build the game. It will be able to use the following approaches:
 
 - Single Low complexity LLM: One LLM is fed tasks piecemeal, asked to write tests and run them.
 - High complexity Orchestrator LLM + optional agents: One LLM is fed the GDD and offered access to assistant agents to reduce costs. The orchestrator is the model the user configures for this operation (suggested Claude Opus 5.5 or better).
   - Multiple Agents can be added (suggested Qwen2.5-Coder via ollama)
-
-Brikstep will build the game in increments so it is playable and testable from the start.
 
 ### Implementation plan
 
@@ -470,14 +533,16 @@ The Development item in the side bar proposes an implementation plan from the de
 - **Proposing again:** after the design document changed, the plan can be proposed again. Tasks are matched by their ID (made from the ID of the entity, level or UI element, so a task whose item got a new ID starts again as to do), so each task's status and notes, the filled-in project facts, tasks added under "Added tasks", and the Questions and Notes sections are kept.
 - **Task prompts:** *Copy the prompt for the next task* puts a ready prompt on the clipboard for the first task that is to do and whose dependencies are done: the guidelines, the project facts, the task, and the parts of the design document it needs (an entity with the entities it inherits from), so the model needs nothing else. Those parts include the item's linked files, and the prompt tells the model to use them instead of placeholders; the asset loader task also reads them. Any other task can be picked too.
 - **Skills:** the brikstep-workflows skill (see Skills for AI assistants) tells an assistant how to work on the plan and keep its layout.
-It will create procedurally generated placeholder assets to be used if actual assets are not available. As the asset pipelines are run, the game will prefer the outputs of these at runtime.
 
-The current state of the game will be stored in the Design Document.
+The plan tells the builder to make placeholder assets in code for assets that do not exist yet. As the asset pipelines are run, the game uses their results instead.
+
+The progress is kept in the plan, as the status of each task.
 
 ### Source Control
 
-Brikstep will require using Git as version control.
-Brikstep will highly recommend publishing the repository to a remote one (Github, DevOps, Gitlab, ...).
+Keeping the game's project in Git is strongly recommended, and so is publishing it to a remote repository (GitHub, Azure DevOps, GitLab, ...). The design document, the plan and the AI model choices are plain text files, so Git shows every change to them.
+
+Brikstep does not check this yet; requiring Git is planned.
 
 ## Future ideas
 
@@ -485,9 +550,9 @@ Ideas that are not planned yet, kept so they are not forgotten.
 
 - **Several models per task:** allow assigning multiple LLMs to one task, so batch processing can distribute the workload over them (for example two Ollama machines, or a local model and a hosted one, each handling part of the selected entities).
 
-## Status
+## How releases are made
 
-Brikstep is in an early phase. The project is being shaped around the sections above, and this README describes its intended purpose.
+Every Sunday, GitHub builds and tests Brikstep and publishes a release with the installer, but only when something was committed to `main` since the last release. The same installer then goes to the Visual Studio Marketplace (publisher `v-kwadraat`), which accepts it because of a Trusted Publishing policy for this repository and job, so no password or token is stored. The job is `.github/workflows/weekly-release.yml`. *Run workflow* on the repository's Actions page starts it right away, with the same rule. Each release raises the last version number by one; for a bigger step, change the version in `package.json`. `npm run package` builds an installer on your own computer.
 
 ## License
 
